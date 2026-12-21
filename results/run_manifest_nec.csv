@@ -1,0 +1,16 @@
+group,exp_name,seed,rpo_alpha,sigma_fixed,env_id,total_timesteps,script_sha256,host,start_utc,end_utc,wall_seconds,exit_code
+ppo,nec_ppo_fix010,1,0.0,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:16:16Z,2026-12-20T15:22:51Z,395,0
+rposcaled,nec_rpo_a0050_fix010,1,0.05,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:16:18Z,2026-12-20T15:22:52Z,394,0
+ppo,nec_ppo_fix010,2,0.0,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:22:51Z,2026-12-20T15:29:38Z,407,0
+rposcaled,nec_rpo_a0050_fix010,2,0.05,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:22:52Z,2026-12-20T15:29:39Z,407,0
+ppo,nec_ppo_fix010,3,0.0,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:29:38Z,2026-12-20T15:36:05Z,387,0
+rposcaled,nec_rpo_a0050_fix010,3,0.05,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:29:39Z,2026-12-20T15:36:12Z,393,0
+ppo,nec_ppo_fix010,4,0.0,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:36:05Z,2026-12-20T15:42:46Z,401,0
+rposcaled,nec_rpo_a0050_fix010,4,0.05,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:36:12Z,2026-12-20T15:42:53Z,401,0
+ppo,nec_ppo_fix010,5,0.0,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:42:46Z,2026-12-20T15:49:24Z,398,0
+rposcaled,nec_rpo_a0050_fix010,5,0.05,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:42:53Z,2026-12-20T15:49:31Z,398,0
+rpo,nec_rpo_fix010,1,0.5,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:49:24Z,2026-12-20T15:55:26Z,362,0
+rpo,nec_rpo_fix010,2,0.5,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T15:55:26Z,2026-12-20T16:01:20Z,354,0
+rpo,nec_rpo_fix010,3,0.5,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T16:01:20Z,2026-12-20T16:07:17Z,357,0
+rpo,nec_rpo_fix010,4,0.5,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T16:07:17Z,2026-12-20T16:13:19Z,362,0
+rpo,nec_rpo_fix010,5,0.5,0.1,Pendulum-v1,1000000,de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef,Jessies-MacBook-Pro-2.local,2026-12-20T16:13:19Z,2026-12-20T16:19:39Z,380,0

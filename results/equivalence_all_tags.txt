@@ -1,0 +1,41 @@
+A: Pendulum-v1__eq_ppo_orig__1__1796577165
+B: Pendulum-v1__eq_ppo_mech__1__1796577172
+
+charts/episodic_length              40 vs    40 points  max |diff| 0  IDENTICAL
+charts/episodic_return              40 vs    40 points  max |diff| 0  IDENTICAL
+charts/learning_rate                 4 vs     4 points  max |diff| 0  IDENTICAL
+losses/approx_kl                     4 vs     4 points  max |diff| 0  IDENTICAL
+losses/clipfrac                      4 vs     4 points  max |diff| 0  IDENTICAL
+losses/entropy                       4 vs     4 points  max |diff| 0  IDENTICAL
+losses/explained_variance            4 vs     4 points  max |diff| 0  IDENTICAL
+losses/old_approx_kl                 4 vs     4 points  max |diff| 0  IDENTICAL
+losses/policy_loss                   4 vs     4 points  max |diff| 0  IDENTICAL
+losses/value_loss                    4 vs     4 points  max |diff| 0  IDENTICAL
+
+tags in only one run (not compared): charts/sigma_effective, charts/sigma_raw, eval/deterministic_return, eval/stochastic_return
+
+eval_summary.json: not in both runs (the original CleanRL scripts do not write one); skipped
+
+RESULT: IDENTICAL on every compared tag
+
+----------------------------------------
+
+A: Pendulum-v1__eq_rpo_orig__1__1796577180
+B: Pendulum-v1__eq_rpo_mech__1__1796577187
+
+charts/episodic_length              40 vs    40 points  max |diff| 0  IDENTICAL
+charts/episodic_return              40 vs    40 points  max |diff| 0  IDENTICAL
+charts/learning_rate                 4 vs     4 points  max |diff| 0  IDENTICAL
+losses/approx_kl                     4 vs     4 points  max |diff| 0  IDENTICAL
+losses/clipfrac                      4 vs     4 points  max |diff| 0  IDENTICAL
+losses/entropy                       4 vs     4 points  max |diff| 0  IDENTICAL
+losses/explained_variance            4 vs     4 points  max |diff| 0  IDENTICAL
+losses/old_approx_kl                 4 vs     4 points  max |diff| 0  IDENTICAL
+losses/policy_loss                   4 vs     4 points  max |diff| 0  IDENTICAL
+losses/value_loss                    4 vs     4 points  max |diff| 0  IDENTICAL
+
+tags in only one run (not compared): charts/sigma_effective, charts/sigma_raw, eval/deterministic_return, eval/stochastic_return
+
+eval_summary.json: not in both runs (the original CleanRL scripts do not write one); skipped
+
+RESULT: IDENTICAL on every compared tag

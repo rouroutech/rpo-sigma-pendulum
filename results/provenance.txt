@@ -1,0 +1,141 @@
+# Provenance for BIOE70077 RPO vs PPO reproduction (Pendulum-v1)
+written_utc: 2026-12-06T01:50:01Z
+
+## CleanRL source
+package: cleanrl 2.0.0b1 (pyproject.toml)
+obtained: GitHub ZIP download (cleanrl-master), no .git; commit identified as fe8d8a0 by sha256 match of the training scripts (see below; other repo files not checked, and not used in training)
+  (corrected 2026-12-06 after sha256 check; originally recorded as "no .git -> commit hash unknown")
+source file date: 2026-04-20
+Local ppo_continuous_action.py (sha256 326dd867…f655) and rpo_continuous_action.py (a6876a9b…1a05) are byte-identical to the files in CleanRL commit fe8d8a03c41a7ef5b523e2e354bd01c363e786bb.
+  (checked 2026-12-06: both files downloaded from raw.githubusercontent.com at that commit; sha256 and cmp match)
+
+## Training scripts (sha256)
+326dd8678bf9cc51abec833eb551ef2409a3804d604b689e1f0a084eca41f655  cleanrl/ppo_continuous_action.py
+a6876a9b02e2610807d02ca17b7b0aa8557a2578fd54ebc5c77353c2d7931a05  cleanrl/rpo_continuous_action.py
+
+## Environment (.venv)
+python 3.10.22
+torch 2.4.1
+gymnasium 0.29.1
+numpy 1.26.4
+platform: Darwin arm64, device: CPU (--no-cuda)
+
+## Seed 1 (run by hand, not in run_manifest.csv)
+python cleanrl/rpo_continuous_action.py --env-id Pendulum-v1 --total-timesteps 1000000 --seed 1 --rpo-alpha 0.5 --no-cuda --exp-name rpo_1m
+python cleanrl/ppo_continuous_action.py --env-id Pendulum-v1 --total-timesteps 1000000 --seed 1 --no-cuda --exp-name ppo_1m
+runs: runs/Pendulum-v1__rpo_1m__1__1795645937, runs/Pendulum-v1__ppo_1m__1__1795698130
+seeds 2-5: see results/run_manifest.csv (run_pendulum.sh)
+smoke tests (4096 steps, excluded from analysis): runs_smoke/
+
+## Notes on records
+run_manifest.csv: the `algo` column records the script name (ppo_continuous_action / rpo_continuous_action),
+while TensorBoard run folders and analysis use the exp-name (ppo_1m / rpo_1m). They refer to the same runs.
+
+## Mechanism study: smoke/check runs (2026-12-06, before any floor run; all in runs_smoke/, excluded from analysis)
+ppo_mech_continuous_action.py sha256 used for these smoke/check runs: d9f4ddb2ca090029e94aca107aabbebaa2df772bc9627a93bcf77ebed90e6cf8
+ppo_mech_continuous_action.py sha256 current (2026-12-06, header comment changed only; verified by restoring the old
+  4-line header and reproducing d9f4ddb2...6cf8 exactly): 24d730b1f7d1825bbce9ca908243fb34308cbe7d9392cd3f914cf5627e996179
+Pendulum-v1__smoke_mech__1__1796577129
+Pendulum-v1__smoke_mech_bind__1__1796577144
+Pendulum-v1__eq_ppo_mech__1__1796577172
+Pendulum-v1__eq_ppo_orig__1__1796577165
+Pendulum-v1__eq_rpo_mech__1__1796577187
+Pendulum-v1__eq_rpo_orig__1__1796577180
+smoke_mech      : 8,192 steps, sigma_min 0.3 -> eval printed, eval_summary.json written; sigma_effective min 0.996 (floor never bound)
+smoke_mech_bind : 8,192 steps, sigma_min 1.5 (extra check, not in HOWTO) -> sigma_effective 1.5, sigma_raw 1.0, entropy 1.8244 = theory
+eq_ppo_orig vs eq_ppo_mech : IDENTICAL (40 episodes, max |diff| 0)
+eq_rpo_orig vs eq_rpo_mech : IDENTICAL (40 episodes, max |diff| 0)
+choose_sigma_min.py -> configs/sigma_min.json: sigma_ref 1.42; floor025 0.35, floor050 0.71, floor100 1.42; PPO late sigma 0.017
+
+## Mechanism study: main runs and step-5 checks (2026-12-06)
+script: cleanrl/ppo_mech_continuous_action.py sha256 24d730b1f7d1825bbce9ca908243fb34308cbe7d9392cd3f914cf5627e996179
+sigma_min (configs/sigma_min.json): floor025 0.35, floor050 0.71, floor100 1.42
+launched 18:26 UTC as two parallel processes (A: mech_ppo, mech_rpo; B: mech_floor025/050/100), each under caffeinate -i
+per-run record: results/run_manifest_mech.csv; console: results/run_mech_A_console.log, results/run_mech_B_console.log
+
+Exit codes and budget: 25/25 runs exit code 0; all 25 reached global_step 999424 (488 x 2048);
+  all 25 wrote eval_summary.json with 20 deterministic + 20 stochastic eval episodes.
+
+Equivalence at 1M steps (check_equivalence.py, training episodic returns, every episode):
+  mech_ppo vs ppo_1m, seeds 1-5: IDENTICAL (4997 vs 4997 episodes, same steps, max |difference| 0)
+  mech_rpo vs rpo_1m, seeds 1-5: IDENTICAL (4997 vs 4997 episodes, same steps, max |difference| 0)
+  -> the reproduction and the mechanism study share the same PPO/RPO training trajectories.
+
+Wall-clock anomaly (system sleep), from `pmset -g log`:
+  The laptop lid was closed on battery; caffeinate -i does not prevent clamshell sleep.
+  Clamshell sleep 18:58:59 UTC, maintenance dark wake 19:00:41, sleep again 19:00:48, lid wake 19:08:25 (~9.4 min asleep).
+  Runs overlapping this window: mech_ppo seed 3 (18:52:32-19:15:23, 1371 s) and mech_floor025 seed 3
+  (18:52:59-19:16:00, 1381 s). Their wall_seconds include the sleep; the processes were suspended, not restarted.
+  Effect on results: none expected (training is seeded and deterministic on CPU and has no wall-clock dependence;
+  only charts/SPS and wall_seconds change). Verified for mech_ppo seed 3: identical, episode by episode, to ppo_1m seed 3,
+  which ran on 2026-12-06 02:12-02:18 without sleep.
+  Verified for mech_floor025 seed 3 by a rerun without sleep (2026-12-06, exp-name check_floor025, same script
+  sha256 24d730b1...6179, same arguments: --seed 3 --sigma-min 0.35, rpo_alpha default 0.0; 349 s, exit code 0):
+    training episodic returns (check_equivalence.py): IDENTICAL (4997 vs 4997 episodes, same steps, max |difference| 0)
+    eval_deterministic_returns: 20/20 identical (max |difference| 0.0); eval_stochastic_returns: 20/20 identical (0.0)
+    also identical: eval_seeds, final_global_step, final_sigma_raw, final_sigma_effective
+  -> the sleep did not affect either run. check_floor025 moved to runs_smoke/ (verification only, not in the analysis);
+     log: results/check_floor025__seed3.log
+  Other slow runs (seeds 1, 2, 4 of mech_ppo/mech_floor025, 670-827 s) overlap no sleep; they ran on battery, partly in
+  Low Power Mode, with two processes in parallel. wall_seconds is therefore not a valid speed measure for any run.
+
+## Necessity check: pre-run validity checks (2026-12-20, all runs in runs_smoke/, excluded from analysis)
+script: cleanrl/ppo_nec_continuous_action.py sha256 de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef
+  diff vs ppo_mech_continuous_action.py: header comment, --sigma-max (ceiling clamp), sigma_max in eval_summary.json; all marked # NEC
+eqn_{ppo,rpo}_{mech,nec}: nec with --sigma-max 0 vs mech, 8,192 steps, seed 1 -> IDENTICAL for PPO and RPO alpha 0.5
+  (40/40 training episodes, 20+20 eval returns, final sigma, entropy/approx_kl/clipfrac/value/policy loss and sigma_effective curves)
+fixchk_{ppo,rposcaled,rpo}: sigma fixed at 0.1 (alpha 0, 0.05, 0.5), 8,192 steps, seed 1 -> sigma_effective 0.1 and entropy -0.8836
+  (theory -0.8836) at every update; sigma_raw 1.0. clipfrac: PPO 0.03-0.05, alpha 0.05 0.36-0.38, alpha 0.5 0.88-0.89
+  (unconstrained RPO first updates, runs_smoke/eq_rpo_orig: 0.34-0.37)
+
+## Necessity check: main runs (2026-12-20, after PREREG_ADDENDUM.md was archived)
+script: cleanrl/ppo_nec_continuous_action.py sha256 de83ae378d0c657e5056fb9cbc1dd708a567f814633c4999371bac260b6523ef (unchanged since the validity checks)
+launched ~15:16 UTC as two parallel processes under caffeinate -i, on AC power, Low Power Mode off:
+  A: RUN_GROUPS="ppo rpo" (nec_ppo_fix010, nec_rpo_fix010); B: RUN_GROUPS="rposcaled" (nec_rpo_a0050_fix010)
+per-run record: results/run_manifest_nec.csv; console: results/run_nec_A_console.log, results/run_nec_B_console.log
+Exit codes and budget: 15/15 runs exit code 0; all reached global_step 999424; all 15 eval_summary.json have 20+20 eval
+  episodes and final sigma_effective 0.1. No system sleep during the runs (pmset log; last sleep 14:00 UTC, before launch).
+  wall_seconds 354-407 s per run.
+Analysis: python export_tb.py --runs runs --include nec_ --out results/scalars_nec.csv
+          python analyse_necessity.py --runs runs --csv results/scalars_nec.csv --mech-per-seed figures_mech/per_seed.csv --outdir figures_nec
+
+## Submission prep: configs and record checks (2026-12-21; no training, reads existing runs only)
+Project folder moved from ~/Downloads/cleanrl-master to ~/Desktop/cleanrl-master after all runs had finished.
+  Effect: .venv/bin/pip still points to the old interpreter path and no longer starts; `python` is unaffected.
+  Use `python -m pip`. No run, result or script changed.
+
+configs/: one JSON per experiment (ppo_1m, rpo_1m, mech_ppo, mech_rpo, mech_floor025/050/100,
+  nec_ppo_fix010, nec_rpo_a0050_fix010, nec_rpo_fix010). Each lists every training argument (CleanRL defaults
+  included), the script path and sha256, and seeds 1-5. Written after the runs, as a record of them.
+  scripts/run_from_config.py --dry-run: 10/10 commands built, no sha256 mismatch; the only flags beyond those in
+  run_manifest*.csv / the seed-1 commands above are CleanRL defaults.
+  Checked against the hyperparameters logged by CleanRL in each run (TensorBoard text), all 50 main runs: all values match.
+  Not in the configs: save_model, upload_model, hf_entity (False/False/empty in every run; absent from rpo_continuous_action.py).
+
+clipfrac reference for the update-health rule in PREREG_ADDENDUM.md (scripts/clipfrac_reference.py,
+  results/scalars_mech.csv -> results/clipfrac_reference.csv): mean over all 488 updates per run, then over seeds 1-5.
+  mech_ppo 0.101 (per seed 0.0980 0.0982 0.0869 0.1021 0.1182); mech_rpo 0.300 (0.2791 0.2949 0.3242 0.2956 0.3064).
+  Matches the values written in PREREG_ADDENDUM.md (3 d.p.); threshold 2 x 0.300 = 0.60.
+
+Equivalence on every logged scalar, 2026-12-06 check runs (scripts/compare_runs_all_tags.py -> results/equivalence_all_tags.txt):
+  eq_ppo_orig vs eq_ppo_mech and eq_rpo_orig vs eq_rpo_mech: IDENTICAL, max |difference| 0, on episodic_return,
+  episodic_length, learning_rate, approx_kl, old_approx_kl, clipfrac, entropy, explained_variance, policy_loss, value_loss.
+  (sigma and eval tags exist only in the mech runs; the original scripts write no eval_summary.json.)
+  This is the record for the sentence in PREREGISTRATION.md "entropy, approx_kl, value loss and policy loss also identical".
+
+Paired analysis, post hoc, not pre-registered (scripts/paired_analysis.py, figures_mech/per_seed.csv -> results/paired_floor.csv):
+  D = R_floor - R_ref per seed, mean +/- 95% t half-width, n = 5. eval_det vs mech_rpo: floor025 -73.4 +/- 78.0,
+  floor050 -5.4 +/- 6.6, floor100 -8.0 +/- 19.5; vs mech_ppo: 801.3 +/- 188.5, 869.2 +/- 196.1, 866.7 +/- 199.6.
+  Reproduces the value first computed ad hoc on 2026-12-06 (floor050 vs mech_rpo, -5.4 +/- 6.6).
+
+Software and hardware: Python 3.10.22, macOS 15.5 (24F74), arm64, Apple M2, 8 GB memory, CPU only.
+  requirements.txt from `python -m pip freeze` (85 lines); torch 2.4.1, gymnasium 0.29.1, numpy 1.26.4, tensorboard 2.21.0,
+  tyro 1.0.17, pandas 2.3.3, matplotlib 3.10.9. The local editable cleanrl line was replaced by a comment (see requirements.txt).
+
+## Correction (2026-12-21) to the 2026-12-21 submission-prep section above
+The line "Project folder moved from ~/Downloads/cleanrl-master to ~/Desktop/cleanrl-master after all runs had finished"
+is wrong. Every console log in results/ (2026-12-06 onwards) shows the venv at /Users/<user>/Desktop/cleanrl-master/.venv,
+none under Downloads. The folder was moved after the venv was created and before the first run that has a console log;
+the exact date was not recorded. The seed-1 ppo_1m/rpo_1m runs done by hand have no console log, so their folder is not
+recorded; mech_ppo/mech_rpo seed 1 reproduce them exactly (see above), so this affects no result.
+The rest of that section stands (.venv/bin/pip points to the pre-move interpreter path; use `python -m pip`).
