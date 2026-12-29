@@ -35,7 +35,9 @@ necessity check, for σ = 0.10 only; the primary necessity group uses α = 0.05,
 perturbation of the same relative size (α/σ), not α = 0.5 itself. Why RPO's σ rises in the first
 place is not tested here.
 
-A post-hoc paired analysis (not pre-registered) is in `results/paired_floor.csv`.
+Two post-hoc additions (not pre-registered): a paired analysis in `results/paired_floor.csv`, and a
+uniform random-policy reference, −1229.6 ± 115.7 (95% t-CI over five sets of 20 evaluation episodes,
+same reset seeds as the trained policies), in `results/random_reference.csv`.
 
 ## My contribution and inherited code
 
@@ -63,7 +65,7 @@ Every change to CleanRL code is marked `# MECH` or `# NEC` in the source.
 | `analyse.py`, `analyse_mech.py`, `analyse_necessity.py` | Analysis for the three studies (figures and tables) |
 | `choose_sigma_min.py` | Computes the three σ floors from the reproduction runs |
 | `check_equivalence.py` | Compares two runs episode by episode |
-| `scripts/` | `run_from_config.py` (launch from a config), `clipfrac_reference.py`, `compare_runs_all_tags.py`, `paired_analysis.py` |
+| `scripts/` | `run_from_config.py` (launch from a config), `clipfrac_reference.py`, `compare_runs_all_tags.py`, `paired_analysis.py`, `random_reference.py` (random-policy reference), `plot_fig1_fig2.py`, `plot_learning_curves.py` (paper figures) |
 | `configs/` | One JSON per experiment with every argument, script path and sha256; `sigma_min.json` |
 | `PREREGISTRATION.md`, `PREREG_ADDENDUM.md` | Pre-registrations (fixed 6 and 20 December 2026, before the respective runs) |
 | `HOWTO_*.md` | Step-by-step instructions followed for each stage |
@@ -72,6 +74,7 @@ Every change to CleanRL code is marked `# MECH` or `# NEC` in the source.
 | `runs/` | Raw TensorBoard logs (and `eval_summary.json`) of the 50 reported runs |
 | `runs_smoke/` | Short smoke and equivalence-check runs; not used in any reported result |
 | `figures/`, `figures_mech/`, `figures_nec/` | Figures and tables written by the analysis scripts |
+| `paper_figures/` | Figures 1–3 as they appear in the paper |
 
 ## Reproducing
 
@@ -119,6 +122,9 @@ python analyse.py --csv results/scalars.csv --outdir figures
 python analyse_mech.py --runs runs --csv results/scalars_mech.csv --outdir figures_mech
 python analyse_necessity.py --runs runs --csv results/scalars_nec.csv --mech-per-seed figures_mech/per_seed.csv --outdir figures_nec
 python scripts/paired_analysis.py --per-seed figures_mech/per_seed.csv --out results/paired_floor.csv
+python scripts/random_reference.py --out results/random_reference.csv
+python scripts/plot_fig1_fig2.py --outdir paper_figures
+python scripts/plot_learning_curves.py --out paper_figures/fig3.pdf
 ```
 
 Training is deterministic on a given machine (`torch_deterministic`, CPU): reruns reproduced the
@@ -127,12 +133,19 @@ different numbers.
 
 ### Figures and tables in the paper
 
-[To be filled in when the paper's figures are final: for each figure and table, the script and
-command that produces it and the output file.]
+Run the commands from the repository root, after the analysis commands above.
 
 | Paper item | Produced by | File |
 |---|---|---|
-| [Fig. 1] | [command] | [file] |
+| Fig. 1 (scaled reproduction) | `python scripts/plot_fig1_fig2.py --outdir paper_figures` | `paper_figures/fig1.pdf` |
+| Fig. 2 (σ floor) | same command as Fig. 1 | `paper_figures/fig2.pdf` |
+| Fig. 3 (learning curves) | `python scripts/plot_learning_curves.py --out paper_figures/fig3.pdf` | `paper_figures/fig3.pdf` |
+| Table I (conditions), Table II (hyperparameters) | written by hand from the configs | `configs/`, `hyperparameters.md` |
+| Table III, returns and G | `analyse_mech.py` (command above) | `figures_mech/group_summary.csv`, `figures_mech/gap_closure.csv` |
+| Table III, fixed σ and D | `analyse_necessity.py` (command above) | `figures_nec/necessity_summary.csv` |
+| Final training returns (Sec. V-A) | `analyse.py` (command above) | `figures/final_summary.csv` |
+| Clip fractions (Sec. V-C) | `analyse_necessity.py` (command above) | `figures_nec/update_diagnostics.csv` |
+| Random-policy reference (Sec. V-C) | `python scripts/random_reference.py --out results/random_reference.csv` | `results/random_reference.csv` |
 
 ## Known limitations
 
@@ -178,13 +191,14 @@ Learning Algorithms. Journal of Machine Learning Research 23(274).
 
 | Tool | Built by | Obtained from | Used for |
 |---|---|---|---|
-| Claude (Claude Opus 5.5), claude.ai chat and projects | Anthropic | https://claude.ai | design discussion; drafting and reviewing scripts (analyse*.py, choose_sigma_min.py, check_equivalence.py, run_*.sh, scripts/*.py); checking pre-registrations against results; drafting README, configs and this statement |
-| Claude Code 2.1.337, agent (model: Claude Opus 5.5) | Anthropic | VS Code extension, Visual Studio Code Marketplace | editing code; launching all training runs listed in the run manifests; exporting TensorBoard logs; running analysis scripts; recording provenance; setting up this repository |
-| Claude Docs | Anthropic | built into claude.ai | a planning document (code inventory and to-do list) only; not used for code, runs or results |
+| Claude (Claude Opus 5.6), claude.ai chat and projects | Anthropic | https://claude.ai | finding and checking literature; discussing experimental design; drafting the pre-registration documents, this README, configs and other repository documentation; drafting and reviewing parts of the training, analysis, plotting and check scripts; checking pre-registrations against results; preparing section outlines; drafting, revising and proofreading wording for parts of the paper; reviewing the clarity and consistency of its reasoning; checking citations and bibliography entries |
+| Claude Code 2.1.337, agent (model: Claude Opus 5.5) | Anthropic | VS Code extension, Visual Studio Code Marketplace | understanding the training code; reviewing and editing code, analysis and plotting scripts; launching training runs at my direction; exporting TensorBoard logs; running analysis scripts; recording provenance; setting up and updating this repository |
+| Claude Docs | Anthropic | built into claude.ai | planning documents, paper outlines and a revision checklist; not used for code, runs or results |
 
 No plugins or MCP servers from third parties were used. No passwords or credentials were given to
 these tools; GitHub access was set up by me directly in the terminal.
 
 No result reported here was produced by an AI tool: every number comes from a logged run and a
-script in this repository. I checked all code and text produced with these tools and made the
-research decisions myself. I did not collaborate with anyone on this work.
+script in this repository. I reviewed the AI-assisted code and text and made the research decisions
+myself. I confirm that the submitted work is my own and that every reported result comes from my own
+logged runs, including those launched by Claude Code at my direction. I did not collaborate with anyone on this work.
